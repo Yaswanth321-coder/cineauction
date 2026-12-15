@@ -1,0 +1,38 @@
+html body .ca { width: 100%; max-width: none; margin: 0; padding: 0; min-height: 100vh; background: #0c0909; color: #fff; text-align: left; font-family: Inter, system-ui, sans-serif; }
+html body .ca :is(h1, h2, h3) { font-family: Inter, system-ui, sans-serif; color: #fff; margin: 12px 0; letter-spacing: -.03em; }
+html body .ca :is(p, small) { color: #bbb0b0; }
+.ca nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px 5%; border-bottom: 1px solid #ffffff22; }
+html body .ca a { color: #fff; text-decoration: none; }
+html body .ca .ca-brand { font-size: 1.5rem; font-weight: 900; display: flex; align-items: center; }
+.ca-brand i { background: #ee1c25; border-radius: 6px; padding: 4px 10px; margin-right: 10px; font-size: .9rem; font-style: normal; transform: rotate(-10deg); }
+.ca b { color: #ee1c25; }
+.ca-links, .ca-navbtns, .ca-actions { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.ca-links a.on { border-bottom: 2px solid #ee1c25; }
+html body .ca .ca-btn { background: #e3151f; color: #fff; border: 1px solid #e3151f; border-radius: 8px; padding: 10px 18px; font-weight: 700; box-shadow: none; }
+html body .ca .ca-btn.ghost { background: #0008; border-color: #ffffff55; }
+html body .ca .ca-btn.big { padding: 17px 30px; }
+.ca-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 30px; padding: 60px 5% 130px; min-height: 560px;
+  background: radial-gradient(ellipse at 95% 45%, #a3101a 0, transparent 45%), radial-gradient(ellipse at 0 0, #4d070b 0, transparent 40%), #0c0909; }
+.ca-copy { position: relative; z-index: 2; }
+html body .ca .ca-copy h1 { font-size: clamp(2.6rem, 6vw, 5.8rem); line-height: 1; font-weight: 800; }
+html body .ca h1 em { color: #ee1c25; font-style: normal; }
+.ca-pill { border: 1px solid #ee1c25; color: #ff5960; border-radius: 30px; padding: 7px 14px; font-size: .85rem; }
+.ca-copy p { font-size: 1.15rem; max-width: 34em; margin-bottom: 28px; }
+.ca-posters { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; }
+.ca-poster { width: 34%; aspect-ratio: 2 / 3; border-radius: 10px; border: 1px solid #fff6; display: grid; align-items: end; padding: 14px 8px; text-align: center; text-transform: uppercase; letter-spacing: .2em; font-weight: 700; box-shadow: 0 20px 40px #000c; }
+.p0 { transform: rotate(-8deg) translateX(14px); background: radial-gradient(circle at 50% 35%, #ffd9a0 0 12%, transparent 13%), linear-gradient(#6b7f8c, #141a20); }
+.p1 { width: 42%; z-index: 2; background: conic-gradient(from 160deg at 50% 25%, transparent, #ffe7c455 40deg, transparent 80deg), linear-gradient(#27465c, #07090d); }
+.p2 { transform: rotate(8deg) translateX(-14px); background: linear-gradient(160deg, transparent 45%, #ff7b2e 50%, transparent 56%), linear-gradient(#3a1015, #07070b); }
+.ca-screen { position: relative; z-index: 1; aspect-ratio: 16 / 9; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; font: italic 900 clamp(1.8rem, 4vw, 3.6rem) Inter, system-ui, sans-serif; border: 8px solid #1b1112; background: linear-gradient(135deg, #4a2326, #180b0d); box-shadow: 0 0 60px #a3101a88; transform: perspective(900px) rotateY(-12deg); }
+.ca-screen small { flex-basis: 100%; text-align: center; font: 600 .8rem Inter, sans-serif; letter-spacing: .5em; }
+.ca-seats { position: absolute; inset: auto -20px 0; height: 110px; background: radial-gradient(ellipse 30px 44px at 50% 75%, #8e1018 0 70%, #3a0509 98%, transparent 100%) 0 100% / 68px 70px repeat-x, radial-gradient(ellipse 24px 34px at 50% 75%, #560a10 0 90%, transparent 100%) 26px 20px / 54px 60px repeat-x; }
+.ca-how { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 20px; padding: 40px 5% 60px; align-items: center; }
+.ca-how article { background: #1a1112; border: 1px solid #3d2326; border-radius: 12px; padding: 20px; text-align: center; min-height: 160px; }
+.ca-how article > span { font-size: 2.2rem; }
+.ca-recent { margin: 30px 5%; padding: 24px 30px; background: #151011; border: 1px solid #5a1a1f; border-left: 4px solid #ee1c25; border-radius: 12px; }
+@media (max-width: 800px) {
+  .ca-hero, .ca-how { grid-template-columns: 1fr; }
+  .ca-links { display: none; }
+  .ca-hero { padding-top: 32px; }
+  .ca-actions .ca-btn { width: 100%; text-align: center; box-sizing: border-box; }
+}

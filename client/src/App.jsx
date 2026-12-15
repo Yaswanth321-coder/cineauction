@@ -1,3 +1,4 @@
+import { ArenaHome, ArenaLobby } from './screens.jsx'
 import { AdminPanel } from './admin.jsx'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
@@ -47,6 +48,7 @@ function SessionProvider({ children }) {
 const useSession = () => useContext(SessionContext)
 
 function Home() {
+  return <ArenaHome />
   return <main className="shell">
     <nav className="nav"><Link className="brand" to="/"><span className="brand-mark">C</span>CINEAUCTION</Link><div className="nav-links"><a href="#how">How to play</a><Link to="/play">Enter as player</Link><Link className="button button-small" to="/play">Join the arena <span>↗</span></Link></div></nav>
     <section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="live-dot"/> THE MOVIE AUCTION ARENA</div><h1>Every great film<br/>has a <em>price.</em></h1><p className="lead">Build your dream collection one bid at a time. Read the room, trust your taste, and outscore your friends.</p><div className="actions"><Link className="button" to="/play">Start playing <span>↗</span></Link><Link className="text-link" to="/rooms/join">I have a room code <span>→</span></Link></div><div className="proof"><div className="avatars"><b>R</b><b>M</b><b>A</b><b>+</b></div><span>Pick a room, invite your crew, and play your taste.</span></div></div><div className="poster-stage" aria-label="Illustrated cinema posters"><div className="halo"/><div className="poster poster-back"><span>THE</span><strong>LAST<br/>FRAME</strong><small>A STORY IN EVERY SHOT</small></div><div className="poster poster-front"><span>EXCLUSIVE<br/>SCREENING</span><strong>AFTER<br/>THE<br/><i>GLOW</i></strong><small>THE COLLECTION STARTS HERE</small><div className="poster-line"/></div><div className="float-card"><span className="float-label">AUCTION PREVIEW · ILLUSTRATION</span><b>Build your movie collection</b><div><span>Pick a year · Pick a category</span><strong>LIVE SOON</strong></div></div><div className="vertical-note">CURATE YOUR LEGACY&nbsp; · &nbsp;CURATE YOUR LEGACY</div></div></section>
@@ -65,7 +67,7 @@ function EntryPage() {
 
 function Dashboard() {
   const { player, exit } = useSession(); if (!player) return <Navigate to="/play" replace />
-  return <main className="dashboard-page"><nav className="nav dash-nav"><Link className="brand" to="/"><span className="brand-mark">C</span>CINEAUCTION</Link><div className="nav-links"><span className="player-greeting">{player.name}</span><button className="quiet-button" onClick={exit}>Change player</button></div></nav><section className="dashboard-content"><div className="eyebrow"><span className="live-dot"/> PLAYER LOBBY</div><h1>Good to have you<br/><em>in the room.</em></h1><p className="lead">Create a private screening for your crew or join with a room code.</p><div className="dashboard-actions"><Link className="button" to="/rooms/new">Create a room <span>↗</span></Link><Link className="secondary-button" to="/rooms/join">Join with a room code <span>→</span></Link></div><div className="dashboard-panel"><div><div className="eyebrow">YOUR RECENT GAMES</div><h2>The credits are waiting.</h2><p>Finished auctions will appear here when the game is connected.</p></div><span className="empty-stamp">NO GAMES YET</span></div><p className="preview-note">Local playtest · Guest names are stored in this browser. Share the room code with friends using the same network.</p></section><footer className="dash-footer"><span>PLAY YOUR TASTE.</span><span>© 2026 CINEAUCTION</span></footer></main>
+  return <ArenaLobby player={player} exit={exit} />
 }
 
 async function request(path, options = {}) {
