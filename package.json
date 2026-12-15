@@ -1,0 +1,13 @@
+{
+  "name": "cinebid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CineBid movie auction game workspace",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:client": "npm run dev --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "build": "npm run build --prefix client"
+  },
+  "devDependencies": { "concurrently": "^9.2.1" }
+}

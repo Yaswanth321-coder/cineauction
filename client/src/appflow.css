@@ -1,0 +1,197 @@
+
+.dashboard-page{min-height:100vh;background:radial-gradient(ellipse at 72% 28%,#241a17,#0b0b0a 62%)}
+.dash-nav{padding:0 8.2%;max-width:1440px;margin:auto}
+.player-greeting{color:#d6d0c8}
+.quiet-button{border:0;background:none;color:#aaa39a;font:11px 'DM Sans',sans-serif;cursor:pointer}
+.quiet-button:hover{color:white}
+.dashboard-content{width:min(920px,84%);margin:88px auto 70px}
+.dashboard-content>h1,.lobby-heading h1{font:500 clamp(48px,7vw,76px)/.99 'Playfair Display',serif;letter-spacing:-.05em;margin:23px 0 18px}
+.dashboard-content>h1 em{color:#d95345}
+.dashboard-content>.lead{max-width:520px}
+.dashboard-actions{display:flex;gap:14px;margin:29px 0 55px}
+.secondary-button{height:50px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:24px;background:transparent;color:#eee;border:1px solid #49413d;font:600 12px 'DM Sans',sans-serif;cursor:pointer;transition:.2s}
+.secondary-button:hover{border-color:#d95345;background:#d9534510}
+.dashboard-panel{min-height:156px;border:1px solid #ffffff1b;background:#11100f;padding:26px 29px;display:flex;align-items:center;justify-content:space-between}
+.dashboard-panel h2{font:500 22px 'Playfair Display';margin:15px 0 5px}
+.dashboard-panel p,.preview-note{font-size:11px;color:#938d85;line-height:1.7}
+.empty-stamp{font:9px 'DM Mono';letter-spacing:.12em;color:#746d67;border:1px solid #34302e;padding:10px 12px}
+.preview-note{margin-top:22px}
+.dash-footer{height:70px;padding:0 8.2%;border-top:1px solid #292725;display:flex;align-items:center;justify-content:space-between;color:#77716b;font:8px 'DM Mono';letter-spacing:.12em}
+
+/* CREATE ROOM FORM */
+.room-form{
+  width:min(560px,100%);
+  margin:45px auto;
+  padding:36px 40px;
+  background:#172653;
+  border:1px solid #526da9;
+  box-shadow:0 12px 40px #00000055;
+  border-radius:8px;
+}
+
+.room-form h1{
+  font-size:42px!important;
+  color:#ffffff!important;
+}
+
+.room-form>p{
+  margin-bottom:20px;
+  color:#e0e9ff;
+}
+
+.room-form label{
+  margin:13px 0;
+  color:#ffffff;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.5;
+}
+
+.room-form select,.room-form input{
+  appearance:auto;
+  border-radius:4px;
+}
+
+.room-form select{
+  display:block;
+  width:100%;
+  height:46px;
+  margin-top:8px;
+  padding:0 12px;
+  background:#080e20;
+  border:1px solid #829bd0;
+  color:#ffffff;
+  font:13px 'DM Sans',sans-serif;
+}
+
+.room-form input:not([type="checkbox"]):not([type="radio"]){
+  background:#080e20;
+  color:#ffffff;
+  border:1px solid #829bd0;
+  min-height:44px;
+  padding:10px 12px;
+  font:13px 'DM Sans',sans-serif;
+  border-radius:4px;
+}
+
+.room-form input:focus,
+.room-form select:focus{
+  outline:2px solid #ffca45;
+  border-color:#ffca45;
+}
+
+.field-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+
+.room-code-input{
+  text-transform:uppercase;
+  letter-spacing:.2em;
+  font:16px 'DM Mono',monospace!important;
+}
+
+.field-hint{
+  font:11px 'DM Sans',sans-serif!important;
+  letter-spacing:0!important;
+  color:#c5d8ff!important;
+  line-height:1.6;
+}
+
+/* CATEGORY CHECKBOXES */
+.room-form input[type="checkbox"]{
+  width:18px;
+  height:18px;
+  accent-color:#ffc52e;
+  cursor:pointer;
+  vertical-align:middle;
+}
+
+.room-form label:has(input[type="checkbox"]){
+  color:#ffffff!important;
+  background:#101a38;
+  border:1px solid #526da9;
+  padding:9px 10px;
+  border-radius:6px;
+}
+
+/* CREATE ROOM BUTTON */
+.room-form .button{
+  background:#ffc52e!important;
+  color:#17120a!important;
+  font-weight:700;
+  font-size:13px;
+  min-height:48px;
+  border:none!important;
+  border-radius:7px;
+  box-shadow:0 3px 0 #bd8610;
+  transition:background .2s;
+}
+
+.room-form .button:hover{
+  background:#ffdb70!important;
+}
+
+.form-back{
+  display:block;
+  text-align:center;
+  margin:18px 0 0;
+  color:#dce7ff!important;
+}
+
+/* WAITING ROOM */
+.lobby-content{max-width:1080px;width:84%;margin:58px auto 70px}
+.lobby-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:32px}
+.lobby-heading h1{font-size:50px;margin-bottom:0}
+.code-card{min-width:190px;padding:13px 17px;border:1px solid #ffffff20;background:#121110;display:grid;gap:7px}
+.code-card>span{font:9px 'DM Mono';letter-spacing:.15em;color:#aaa198}
+.code-card>strong{font:27px 'DM Mono';letter-spacing:.18em;color:#f2eee8}
+.code-card>button{justify-self:start;padding:0;border:0;background:none;color:#de6758;font:10px 'DM Sans';cursor:pointer}
+
+.lobby-grid{
+  display:grid;
+  grid-template-columns:1.05fr .95fr;
+  gap:18px;
+}
+
+.lobby-box{border:1px solid #ffffff1a;background:#11100f;padding:23px}
+.lobby-box-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #302d2b;padding-bottom:14px;margin-bottom:3px}
+.lobby-box-head h2{margin:0;font:500 20px 'Playfair Display'}
+.lobby-box-head>span{font:10px 'DM Mono';color:#a49c93}
+.player-row{min-height:56px;display:flex;align-items:center;gap:11px;border-bottom:1px solid #ffffff10}
+.player-avatar{width:29px;height:29px;border-radius:50%;background:#6e473b;display:grid;place-items:center;font:12px 'Playfair Display';color:white}
+.player-name{flex:1;font-size:12px}
+.player-name small{margin-left:9px;font:8px 'DM Mono';letter-spacing:.1em;color:#e16c5c}
+.ready-state{font:8px 'DM Mono';letter-spacing:.1em;color:#817a73}
+.ready-state.is-ready{color:#a8c393}
+.settings-box>.eyebrow{margin:1px 0 13px}
+.setting-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff10;font-size:11px;color:#928b82}
+.setting-line b{font-weight:500;color:#e7e1d9;text-align:right}
+.ready-actions{display:flex;gap:10px;margin-top:19px}
+.ready-actions .button,.ready-actions .secondary-button{height:42px;flex:1;padding:0 12px;gap:8px}
+.ready-actions .button:disabled{opacity:.55;cursor:not-allowed}
+.dash-nav .nav-links{gap:22px}
+
+/* TABLET AND MOBILE */
+@media(max-width:720px){
+  .dash-nav{padding:0 6%}
+  .dashboard-content,.lobby-content{width:88%;margin-top:55px}
+  .lobby-heading{align-items:flex-start;flex-direction:column}
+  .lobby-heading h1{font-size:42px}
+  .lobby-grid{grid-template-columns:1fr}
+  .dashboard-actions{flex-direction:column;align-items:stretch}
+  .dashboard-panel{gap:15px;align-items:flex-start;flex-direction:column}
+  .room-form{padding:28px 23px;margin:28px auto}
+  .room-form h1{font-size:37px!important}
+  .field-row{gap:11px}
+  .dash-footer{padding:0 6%}
+}
+
+@media(max-width:460px){
+  .nav-links{gap:12px}
+  .nav-links>a:nth-child(2){display:none}
+  .dashboard-content>h1{font-size:55px}
+  .field-row{grid-template-columns:1fr}
+  .ready-actions{flex-direction:column}
+}

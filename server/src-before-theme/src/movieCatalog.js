@@ -1,0 +1,142 @@
+import { randomInt } from 'node:crypto'
+import { loadWikidataCatalog } from './wikidataCatalog.js'
+
+const languageCatalog = {
+  English: { code: 'en', locale: 'en-US' },
+  Hindi: { code: 'hi', locale: 'hi-IN' },
+  Telugu: { code: 'te', locale: 'te-IN' },
+  Tamil: { code: 'ta', locale: 'ta-IN' },
+  Malayalam: { code: 'ml', locale: 'ml-IN' },
+  Kannada: { code: 'kn', locale: 'kn-IN' },
+  Japanese: { code: 'ja', locale: 'ja-JP' },
+  Korean: { code: 'ko', locale: 'ko-KR' },
+  French: { code: 'fr', locale: 'fr-FR' },
+}
+
+function shuffle(items) {
+  for (let index = items.length - 1; index > 0; index -= 1) {
+    const other = randomInt(index + 1)
+    ;[items[index], items[other]] = [items[other], items[index]]
+  }
+  return items
+}
+
+async function discoverPage(language, settings, page, token) {
+  const params = new URLSearchParams({
+    include_adult: 'false',
+    include_video: 'false',
+    language: 'en-US',
+    page: String(page),
+    'primary_release_date.gte': `${settings.releaseYearFrom}-01-01`,
+    'primary_release_date.lte': `${settings.releaseYearTo}-12-31`,
+    sort_by: 'popularity.desc',
+    with_original_language: languageCatalog[language].code,
+  })
+  const response = await fetch(`https://api.themoviedb.org/3/discover/movie?${params}`, {
+    headers: { accept: 'application/json', Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(12000),
+  })
+  if (response.status === 401 || response.status === 403) throw new Error('The movie catalog rejected its TMDB token. Check TMDB_API_READ_ACCESS_TOKEN in server/.env.')
+  if (!response.ok) throw new Error(`The movie catalog is temporarily unavailable (TMDB ${response.status}). Try creating the room again.`)
+  const result = await response.json()
+  return (result.results || []).flatMap(movie => {
+    const releaseYear = Number(movie.release_date?.slice(0, 4))
+    const title = String(movie.title || '').trim() || String(movie.original_title || '').trim()
+    if (!movie.id || !title || !Number.isInteger(releaseYear)) return []
+    return [{
+      tmdbId: movie.id,
+      title,
+      releaseYear,
+      language,
+      overview: String(movie.overview || '').trim().slice(0, 2000),
+      genres: '',
+      posterUrl: movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : null,
+      posterCreditUrl: movie.poster_path ? `https://www.themoviedb.org/movie/${movie.id}` : null,
+    }]
+  })
+}
+
+async function loadTmdbCatalog(settings, token) {
+  const requiredCount = settings.maxPlayers * settings.moviesPerPlayer
+  const targetCount = Math.min(100, requiredCount + 20)
+  const languages = settings.languages
+  const pagesPerLanguage = Math.max(1, Math.ceil(targetCount / languages.length / 20))
+  const moviePools = new Map(languages.map(language => [language, new Map()]))
+  const seenIds = new Set()
+  const seenTitleYears = new Set()
+
+  async function loadPage(language, page) {
+    const movies = await discoverPage(language, settings, page, token)
+    const pool = moviePools.get(language)
+    for (const movie of movies) {
+      const titleYear = `${movie.title.toLocaleLowerCase()}|${movie.releaseYear}`
+      if (seenIds.has(movie.tmdbId) || seenTitleYears.has(titleYear)) continue
+      seenIds.add(movie.tmdbId)
+      seenTitleYears.add(titleYear)
+      pool.set(movie.tmdbId, movie)
+    }
+  }
+
+  for (let page = 1; page <= pagesPerLanguage; page += 1) {
+    await Promise.all(languages.map(language => loadPage(language, page)))
+  }
+
+  const countMovies = () => [...moviePools.values()].reduce((sum, pool) => sum + pool.size, 0)
+  for (let page = pagesPerLanguage + 1; page <= 10 && countMovies() < requiredCount; page += 1) {
+    await Promise.all(languages.map(language => loadPage(language, page)))
+  }
+
+  if (countMovies() < requiredCount) {
+    throw new Error(`TMDB found only ${countMovies()} movies for these languages and years; this room needs at least ${requiredCount}. Widen the year range or choose more languages.`)
+  }
+
+  const languagePools = [...moviePools.values()].map(pool => [...pool.values()])
+  const catalog = []
+  for (let index = 0; catalog.length < targetCount; index += 1) {
+    let added = false
+    for (const pool of languagePools) {
+      if (pool[index]) {
+        catalog.push(pool[index])
+        added = true
+        if (catalog.length >= targetCount) break
+      }
+    }
+    if (!added) break
+  }
+  return shuffle(catalog).map(movie => ({ ...movie, source: 'TMDB', sourceId: String(movie.tmdbId) }))
+}
+
+// IMDb IDs are needed for ratings, and TMDB's discover results don't include them.
+async function attachImdbIds(movies, token) {
+  const result = []
+  for (let start = 0; start < movies.length; start += 10) {
+    result.push(...await Promise.all(movies.slice(start, start + 10).map(async movie => {
+      try {
+        const response = await fetch(`https://api.themoviedb.org/3/movie/${movie.tmdbId}/external_ids`, {
+          headers: { accept: 'application/json', Authorization: `Bearer ${token}` },
+          signal: AbortSignal.timeout(12000),
+        })
+        if (!response.ok) return { ...movie, imdbId: null }
+        const ids = await response.json()
+        return { ...movie, imdbId: ids.imdb_id || null }
+      } catch {
+        return { ...movie, imdbId: null }
+      }
+    })))
+  }
+  return result
+}
+
+export async function loadMovieCatalog(settings) {
+  const token = process.env.TMDB_API_READ_ACCESS_TOKEN?.trim()
+  if (token) {
+    try {
+      return await attachImdbIds(await loadTmdbCatalog(settings, token), token)
+    } catch (error) {
+      console.warn('TMDB failed, using Wikidata instead:', error.cause?.code || error.message)
+    }
+  } else {
+    console.warn('TMDB_API_READ_ACCESS_TOKEN is not set, using Wikidata.')
+  }
+  return loadWikidataCatalog(settings)
+}

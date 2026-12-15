@@ -1,0 +1,71 @@
+.auth-card .form-message {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid #8e4c38;
+  background: #351b16;
+  color: #f0b0a2;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.auth-card .button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.auth-card > .button {
+  margin-top: 8px;
+}
+
+.auth-card > a.button {
+  width: 100%;
+}
+
+.auth-card .auth-switch {
+  margin-top: 20px;
+}
+
+.auth-page .auth-card h1 {
+  font-size: clamp(36px, 7vw, 48px);
+}
+
+/* Waiting room layout */
+.lobby-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: start;
+}
+
+.lobby-grid > .lobby-box:first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* Make room settings visible */
+.lobby-grid > .settings-box {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+/* Movie catalog below the two columns */
+.lobby-grid > .movie-catalog-box {
+  grid-column: 1 / -1;
+}
+
+/* Mobile layout */
+@media (max-width: 720px) {
+  .lobby-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lobby-grid > .lobby-box:first-child,
+  .lobby-grid > .settings-box,
+  .lobby-grid > .movie-catalog-box {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
