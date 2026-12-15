@@ -10,7 +10,7 @@ import { useAuctionSounds, SoundToggle } from './sound.jsx'
 import { Winner } from './winner.jsx'
 import { Extras } from './extras.jsx'
 
-const API = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:3001`
+const API = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : `http://${window.location.hostname}:3001`)
 const SOCKET = import.meta.env.VITE_SOCKET_URL || API
 const CINEMA_CATEGORIES = [
   { name: 'Hollywood', language: 'English' },

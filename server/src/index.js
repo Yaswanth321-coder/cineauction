@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import 'dotenv/config'
 import { randomBytes, randomUUID } from 'node:crypto'
 import http from 'node:http'
@@ -388,4 +389,12 @@ for (const active of db.prepare("SELECT room_code AS roomCode, id, ends_at AS en
 }
 
 const port = Number(process.env.PORT ?? 3001)
+// Serve the built website (client/dist) from this server.
+const site = new URL('../../client/dist/', import.meta.url)
+app.use(express.static(fileURLToPath(site)))
+app.use((request, response, next) => {
+  if (request.method !== 'GET' || request.path.startsWith('/api')) return next()
+  response.sendFile(fileURLToPath(new URL('index.html', site)), error => error && next())
+})
+
 server.listen(port, '0.0.0.0', () => console.log(`CineBid API listening on http://localhost:${port}`))
