@@ -32,3 +32,7 @@ html body .hero-picker .hero-chip { display: inline-flex !important; flex-direct
 html body .hero-picker .hero-chip input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; flex: none; box-shadow: none; accent-color: #6e1a22; }
 html body .hero-picker legend, html body .hero-picker p, html body .hero-picker summary { color: #221718; }
 @media (max-width: 700px) { .fx-dock { max-width: 100vw; } .fx-panel { top: auto; bottom: 64px; } }
+
+/* no emoji */
+.fx-dock { left: auto; right: 8px; bottom: auto; top: calc(42% + 130px); }
+@media (max-width: 700px) { .fx-dock { top: auto; bottom: 150px; } }

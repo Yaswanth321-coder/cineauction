@@ -71,8 +71,7 @@ export function Features({ room, player, socket, host }) {
   const players = [...room.players].sort((a, b) => b.remainingBudget - a.remainingBudget)
   return <>
     <div className="fx-floats" aria-hidden="true">{floats.map(item => <span key={item.id} style={{ left: `${item.left}%` }}>{item.emoji}<small>{item.name}</small></span>)}</div>
-    <div className="fx-dock">{EMOJIS.map(emoji => <button type="button" key={emoji} aria-label={`React ${emoji}`} onClick={() => send('chat', { emoji })}>{emoji}</button>)}
-      <button type="button" className="fx-open" onClick={() => setOpen(!open)}>{open ? '✕ Close' : '📋 Bids · Scores · Chat'}</button></div>
+    <div className="fx-dock"><button type="button" className="fx-open" onClick={() => setOpen(!open)}>{open ? '✕ Close' : '📋 Bids · Scores · Chat'}</button></div>
     {open && <aside className="fx-panel">
       <div className="fx-tabs">{['bids', 'scores', 'chat', ...(host ? ['host'] : [])].map(name => <button type="button" key={name} className={tab === name ? 'on' : ''} onClick={() => setTab(name)}>{name}</button>)}</div>
       {tab === 'bids' && <ul>{room.bidHistory?.length ? room.bidHistory.map((bid, i) => <li key={i}><b>{bid.username || 'Player'}</b> {money(bid.amount)}</li>) : <li>No bids yet.</li>}</ul>}
