@@ -36,6 +36,7 @@ const createRoomInput = z.object({
     auctionTimer: z.union([z.literal(5), z.literal(10)]), minimumBidIncrement: z.number().int().min(100000).max(100000000),
     maxPlayers: z.number().int().min(2).max(8), visibility: z.enum(['PRIVATE', 'PUBLIC']),
     heroes: z.array(z.string().trim().min(2).max(40)).max(12).optional(),
+    customTitles: z.array(z.string().trim().min(1).max(100)).max(80).optional(),
   }),
 })
 const joinRoomInput = z.object({ playerId: z.string().uuid(), username: z.string().trim().min(2).max(24) })
@@ -266,6 +267,13 @@ io.on('connection', (socket) => {
     const normalizedCode = String(roomCode).toUpperCase()
     socket.join(normalizedCode)
     socket.emit('room_updated', readRoom(normalizedCode))
+  })
+
+  socket.on('watch_room', ({ roomCode } = {}) => {
+    const code = String(roomCode || '').toUpperCase().slice(0, 6)
+    if (!readRoom(code)) return socket.emit('error_message', { message: 'That room was not found.' })
+    socket.join(code)
+    socket.emit('room_updated', readRoom(code))
   })
 
   socket.on('player_ready', ({ roomCode, playerId, ready } = {}) => {

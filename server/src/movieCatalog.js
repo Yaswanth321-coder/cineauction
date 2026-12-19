@@ -130,6 +130,10 @@ async function attachImdbIds(movies, token) {
 
 export async function loadMovieCatalog(settings) {
   const token = process.env.TMDB_API_READ_ACCESS_TOKEN?.trim()
+  if (settings.customTitles?.length) {
+    if (!token) throw new Error('A custom movie list needs a TMDB token on the server.')
+    return attachImdbIds(await loadCustomCatalog(settings, token), token)
+  }
   if (settings.heroes?.length) {
     if (!token) throw new Error('Choosing heroes needs a TMDB token on the server.')
     const ids = await findHeroIds(settings.heroes, token)
@@ -158,4 +162,39 @@ async function findHeroIds(names, token) {
     return (await response.json()).results?.[0]?.id
   }))
   return ids.filter(Boolean)
+}
+
+const languageNames = Object.fromEntries(Object.entries(languageCatalog).map(([name, item]) => [item.code, name]))
+
+async function loadCustomCatalog(settings, token) {
+  const found = new Map()
+  const missing = []
+  const lines = settings.customTitles
+  for (let start = 0; start < lines.length; start += 8) {
+    await Promise.all(lines.slice(start, start + 8).map(async line => {
+      const match = line.match(/^(.*?)\s*\((\d{4})\)\s*$/)
+      const query = (match ? match[1] : line).trim()
+      const search = new URLSearchParams({ query, include_adult: 'false', language: 'en-US', ...(match ? { year: match[2] } : {}) })
+      const response = await fetch('https://api.themoviedb.org/3/search/movie?' + search, {
+        headers: { accept: 'application/json', Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(12000),
+      })
+      if (!response.ok) throw new Error('TMDB could not search for "' + query + '".')
+      const movie = (await response.json()).results?.[0]
+      const releaseYear = Number(movie?.release_date?.slice(0, 4))
+      if (!movie || !Number.isInteger(releaseYear)) { missing.push(line); return }
+      found.set(movie.id, {
+        tmdbId: movie.id,
+        title: String(movie.title || movie.original_title || '').trim(),
+        releaseYear,
+        language: languageNames[movie.original_language] || 'English',
+        overview: String(movie.overview || '').trim().slice(0, 2000),
+        genres: '',
+        posterUrl: movie.poster_path ? 'https://image.tmdb.org/t/p/w500' + movie.poster_path : null,
+        posterCreditUrl: movie.poster_path ? 'https://www.themoviedb.org/movie/' + movie.id : null,
+      })
+    }))
+  }
+  const needed = settings.maxPlayers * settings.moviesPerPlayer
+  if (found.size < needed) throw new Error('Found ' + found.size + ' of ' + lines.length + ' titles' + (missing.length ? ' (not found: ' + missing.slice(0, 5).join(', ') + ')' : '') + '. Add at least ' + needed + ' movies.')
+  return shuffle([...found.values()]).map(movie => ({ ...movie, source: 'TMDB', sourceId: String(movie.tmdbId) }))
 }

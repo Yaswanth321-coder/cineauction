@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { celebrate } from './sound.jsx'
+import { Slot } from './features.jsx'
 
 function Poster({ movie, price }) {
   return <figure className="extra-card">
@@ -28,10 +29,8 @@ export function Extras({ room, player }) {
   }, [won])
 
   return <>
-    <div className="extra-buttons">
-      <button type="button" onClick={() => setView('mine')}>My movies ({mine.length})</button>
-      {room.status === 'IN_PROGRESS' && <button type="button" onClick={() => setView('next')}>Next movies</button>}
-    </div>
+    <Slot id="ca-top-slot"><button type="button" className="ca-top-button" onClick={() => setView('mine')}>🎬 My movies ({mine.length})</button></Slot>
+    {room.status === 'IN_PROGRESS' && <Slot id="ca-bid-slot"><button type="button" onClick={() => setView('next')}>Next movies</button></Slot>}
     {view && <div className="extra-sheet" role="dialog" aria-modal="true" aria-label={view === 'mine' ? 'My movies' : 'Next movies'}>
       <header><h2>{view === 'mine' ? 'My movies' : 'Next movies'}</h2><button type="button" onClick={() => setView(null)}>Close</button></header>
       <div className="extra-grid">

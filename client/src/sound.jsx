@@ -111,6 +111,7 @@ export function SoundToggle() {
   }
 
   return <div className="sound-controls">
+    <span id="ca-top-slot" className="ca-top-slot" />
     <button type="button" className="quiet-button" aria-pressed={off} onClick={toggle}>{off ? '🔇 Sound off' : '🔊 Sound on'}</button>
     <details>
       <summary className="quiet-button">🎙️ Voice</summary>
