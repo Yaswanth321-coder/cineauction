@@ -196,13 +196,14 @@ export function readRoom(roomCode) {
     return { ...player, rank: room.status === 'FINISHED' && ratingsComplete ? rank : null, isWinner: room.status === 'FINISHED' && ratingsComplete && rank === 1 }
   })
   const ratingsPending = players.some(player => player.ratedMovieCount < player.collectionCount)
+  const bidHistory = current ? db.prepare('SELECT b.player_id AS playerId, p.username, b.amount, b.created_at AS at FROM auction_bids b LEFT JOIN room_players p ON p.room_code = ? AND p.player_id = b.player_id WHERE b.auction_id = ? ORDER BY b.created_at DESC LIMIT 8').all(roomCode, current.id) : []
   return {
     roomCode: room.room_code, roomName: room.room_name, adminPlayerId: room.admin_player_id,
     languages: decodeLanguages(room.language), releaseYearFrom: room.year_from, releaseYearTo: room.year_to,
     startingBudget: room.starting_budget, startingMovieBid: room.starting_bid, moviesPerPlayer: room.movies_per_player,
     auctionTimer: room.auction_timer, minimumBidIncrement: room.min_bid_increment,
     maxPlayers: room.max_players, visibility: room.visibility, status: room.status,
-    createdAt: room.created_at, players, movies, currentAuction, collections,
+    createdAt: room.created_at, bidHistory, players, movies, currentAuction, collections,
     ratingsComplete, ratingsPending, leaderboard,
     winnerIds: leaderboard.filter(player => player.isWinner).map(player => player.playerId),
   }

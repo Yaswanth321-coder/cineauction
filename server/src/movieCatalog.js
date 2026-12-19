@@ -31,6 +31,7 @@ async function discoverPage(language, settings, page, token) {
     'primary_release_date.lte': `${settings.releaseYearTo}-12-31`,
     sort_by: 'popularity.desc',
     with_original_language: languageCatalog[language].code,
+    ...(settings._cast ? { with_cast: settings._cast } : {}),
   })
   const response = await fetch(`https://api.themoviedb.org/3/discover/movie?${params}`, {
     headers: { accept: 'application/json', Authorization: `Bearer ${token}` },
@@ -129,14 +130,32 @@ async function attachImdbIds(movies, token) {
 
 export async function loadMovieCatalog(settings) {
   const token = process.env.TMDB_API_READ_ACCESS_TOKEN?.trim()
+  if (settings.heroes?.length) {
+    if (!token) throw new Error('Choosing heroes needs a TMDB token on the server.')
+    const ids = await findHeroIds(settings.heroes, token)
+    if (!ids.length) throw new Error('Could not find those heroes on TMDB.')
+    settings = { ...settings, _cast: ids.join('|') }
+  }
   if (token) {
     try {
       return await attachImdbIds(await loadTmdbCatalog(settings, token), token)
     } catch (error) {
+      if (settings.heroes?.length) throw error
       console.warn('TMDB failed, using Wikidata instead:', error.cause?.code || error.message)
     }
   } else {
     console.warn('TMDB_API_READ_ACCESS_TOKEN is not set, using Wikidata.')
   }
   return loadWikidataCatalog(settings)
+}
+
+async function findHeroIds(names, token) {
+  const ids = await Promise.all(names.slice(0, 12).map(async name => {
+    const response = await fetch('https://api.themoviedb.org/3/search/person?' + new URLSearchParams({ query: name, language: 'en-US' }), {
+      headers: { accept: 'application/json', Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(12000),
+    })
+    if (!response.ok) throw new Error('TMDB could not look up ' + name + '.')
+    return (await response.json()).results?.[0]?.id
+  }))
+  return ids.filter(Boolean)
 }

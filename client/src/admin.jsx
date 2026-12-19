@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Features } from './features.jsx'
 
 export function AdminPanel({ room, player, socket }) {
   const [open, setOpen] = useState(false)
@@ -11,6 +12,7 @@ export function AdminPanel({ room, player, socket }) {
     <h2>You were removed</h2><p>The host removed you from this room.</p><a href="/dashboard">Back to lobby</a></div>
 
   return <>
+    <Features room={room} player={player} socket={socket} host={host} />
     {paused && <div className="paused-screen"><h2>⏸ Game paused</h2>
       {host ? <button type="button" onClick={() => send('toggle_pause')}>▶ Resume game</button> : <p>Waiting for the host to resume.</p>}</div>}
     {host && room.status !== 'FINISHED' && <div className="host-menu">

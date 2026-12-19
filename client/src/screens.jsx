@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
 import './screens.css'
 
 const Brand = () => <Link className="ca-brand" to="/"><img src="/ca/logo.png" alt="" />CINE<b>AUCTION</b></Link>
@@ -25,6 +26,8 @@ export function ArenaHome() {
 }
 
 export function ArenaLobby({ player, exit }) {
+  const go = useNavigate()
+  useEffect(() => { if (sessionStorage.getItem('ca-invite')) go('/rooms/join') }, [])
   return <main className="ca">
     <div className="ca-stage lobby">
       <nav><Brand /><div className="ca-navbtns"><span className="ca-avatar" title={player.name}>👤</span><button type="button" className="ca-btn" onClick={exit}>Change Player</button></div></nav>

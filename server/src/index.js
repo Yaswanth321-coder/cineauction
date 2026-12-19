@@ -35,6 +35,7 @@ const createRoomInput = z.object({
     moviesPerPlayer: z.union([z.literal(5), z.literal(10)]),
     auctionTimer: z.union([z.literal(5), z.literal(10)]), minimumBidIncrement: z.number().int().min(100000).max(100000000),
     maxPlayers: z.number().int().min(2).max(8), visibility: z.enum(['PRIVATE', 'PUBLIC']),
+    heroes: z.array(z.string().trim().min(2).max(40)).max(12).optional(),
   }),
 })
 const joinRoomInput = z.object({ playerId: z.string().uuid(), username: z.string().trim().min(2).max(24) })
@@ -305,6 +306,42 @@ io.on('connection', (socket) => {
     }
     db.prepare("UPDATE rooms SET status = 'IN_PROGRESS' WHERE room_code = ? AND status = 'LOBBY'").run(normalizedCode)
     openNextAuction(normalizedCode)
+  })
+
+  const hostOf = ({ roomCode, playerId } = {}) => {
+    if (typeof roomCode !== 'string' || typeof playerId !== 'string') return null
+    const found = readRoom(roomCode)
+    return found && found.adminPlayerId === playerId ? found : null
+  }
+
+  socket.on('chat', ({ roomCode, playerId, text, emoji } = {}) => {
+    if (typeof roomCode !== 'string' || typeof playerId !== 'string') return
+    const found = readRoom(roomCode)
+    if (!found || !isMember(found.roomCode, playerId) || Date.now() - (socket.data.lastChat || 0) < 600) return
+    socket.data.lastChat = Date.now()
+    const message = { id: randomUUID(), playerId, username: found.players.find(p => p.playerId === playerId).username,
+      text: String(text || '').slice(0, 140), emoji: ['🔥', '😂', '😮', '👏', '💸'].includes(emoji) ? emoji : '' }
+    if (message.text || message.emoji) io.to(found.roomCode).emit('chat_message', message)
+  })
+
+  socket.on('skip_movie', payload => {
+    const found = hostOf(payload)
+    const active = found && db.prepare("SELECT id FROM auctions WHERE room_code = ? AND status = 'ACTIVE'").get(found.roomCode)
+    if (!active) return
+    db.prepare('UPDATE auctions SET highest_bidder_id = NULL, ends_at = ? WHERE id = ?').run(Date.now() - 1, active.id)
+    settleAuction(found.roomCode, active.id)
+  })
+
+  socket.on('set_timer', payload => {
+    const found = hostOf(payload)
+    if (!found || ![5, 10].includes(payload.seconds)) return
+    db.prepare('UPDATE rooms SET auction_timer = ? WHERE room_code = ?').run(payload.seconds, found.roomCode)
+    broadcastRoom(io, found.roomCode)
+  })
+
+  socket.on('rematch', payload => {
+    const found = hostOf(payload)
+    if (found && typeof payload.newCode === 'string') io.to(found.roomCode).emit('rematch', { newCode: payload.newCode.toUpperCase().slice(0, 6) })
   })
 
   socket.on('toggle_pause', ({ roomCode, playerId } = {}) => {
