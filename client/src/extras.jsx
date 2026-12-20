@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { celebrate } from './sound.jsx'
-import { Slot } from './features.jsx'
+import { Slot, useWishlist } from './features.jsx'
 
-function Poster({ movie, price }) {
+function Poster({ movie, price, star }) {
   return <figure className="extra-card">
     {movie.posterUrl ? <img src={movie.posterUrl} alt="" loading="lazy" /> : <div className="extra-noposter">🎬</div>}
-    <figcaption><strong>{movie.title}</strong><span>{movie.releaseYear}{price}</span></figcaption>
+    {star}<figcaption><strong>{movie.title}</strong><span>{movie.releaseYear}{price}</span></figcaption>
   </figure>
 }
 
 export function Extras({ room, player }) {
   const [view, setView] = useState(null)
+  const wish = useWishlist(room.roomCode)
   const [won, setWon] = useState(null)
   const mine = (room.collections || []).filter(item => item.playerId === player.id)
   const seen = useRef(mine.length)
@@ -35,6 +36,7 @@ export function Extras({ room, player }) {
       <header><h2>{view === 'mine' ? 'My movies' : 'Next movies'}</h2><button type="button" onClick={() => setView(null)}>Close</button></header>
       <div className="extra-grid">
         {(view === 'mine' ? mine : next).map(movie => <Poster key={movie.movieId || movie.id} movie={movie}
+          star={view === 'next' ? <button type="button" className="fx-star" aria-label="Wishlist" onClick={() => wish.toggle(movie.id)}>{wish.list.includes(movie.id) ? '⭐' : '☆'}</button> : null}
           price={view === 'mine' ? ` · ₹${(movie.purchasePrice / 100000).toLocaleString('en-IN')} lakh` : ''} />)}
       </div>
       {!(view === 'mine' ? mine : next).length && <p>{view === 'mine' ? 'You haven’t won a movie yet.' : 'No more movies are waiting.'}</p>}

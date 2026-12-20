@@ -37,6 +37,7 @@ const createRoomInput = z.object({
     maxPlayers: z.number().int().min(2).max(8), visibility: z.enum(['PRIVATE', 'PUBLIC']),
     heroes: z.array(z.string().trim().min(2).max(40)).max(12).optional(),
     customTitles: z.array(z.string().trim().min(1).max(100)).max(80).optional(),
+    genreBonus: z.boolean().optional(), powerups: z.boolean().optional(),
   }),
 })
 const joinRoomInput = z.object({ playerId: z.string().uuid(), username: z.string().trim().min(2).max(24) })
@@ -200,6 +201,7 @@ app.post('/api/rooms', async (req, res) => {
       movieCatalog.forEach((movie, index) => addMovie.run(randomUUID(), roomCode, movie.tmdbId, movie.source, movie.sourceId, movie.imdbId || null,
         movie.imdbRating ?? null, movie.imdbVoteCount ?? null, movie.imdbRatingCheckedAt || null, movie.posterCreditUrl || null,
         movie.imageCheckedAt || null, movie.title, movie.releaseYear, movie.language, movie.overview, movie.genres, movie.posterUrl, Date.now() + index))
+      db.prepare('INSERT OR REPLACE INTO room_options (room_code, genre_bonus, powerups) VALUES (?, ?, ?)').run(roomCode, settings.genreBonus ? 1 : 0, settings.powerups ? 1 : 0)
       db.exec('COMMIT')
       inserted = true
     } catch (error) {
@@ -350,6 +352,28 @@ io.on('connection', (socket) => {
   socket.on('rematch', payload => {
     const found = hostOf(payload)
     if (found && typeof payload.newCode === 'string') io.to(found.roomCode).emit('rematch', { newCode: payload.newCode.toUpperCase().slice(0, 6) })
+  })
+
+  socket.on('use_powerup', ({ roomCode, playerId, kind } = {}) => {
+    if (typeof roomCode !== 'string' || typeof playerId !== 'string' || !['freeze', 'peek'].includes(kind)) return
+    const room = readRoom(roomCode)
+    if (!room || !room.options.powerups || room.status !== 'IN_PROGRESS' || !isMember(room.roomCode, playerId)) return
+    const auction = db.prepare("SELECT * FROM auctions WHERE room_code = ? AND status = 'ACTIVE'").get(room.roomCode)
+    if (!auction || auction.ends_at >= PAUSED || auction.ends_at <= Date.now()) return socket.emit('error_message', { message: 'Use a power-up while a movie is being auctioned.' })
+    if (db.prepare('SELECT 1 FROM powerups_used WHERE room_code = ? AND player_id = ?').get(room.roomCode, playerId)) return socket.emit('error_message', { message: 'You already used your power-up.' })
+    let peek = null
+    if (kind === 'freeze') {
+      const endsAt = auction.ends_at + Math.min(5000, room.auctionTimer * 500)
+      db.prepare('UPDATE auctions SET ends_at = ? WHERE id = ?').run(endsAt, auction.id)
+      clearTimeout(auctionTimers.get(room.roomCode))
+      scheduleAuction(room.roomCode, auction.id, endsAt)
+    } else {
+      peek = db.prepare('SELECT title, imdb_rating AS rating, imdb_vote_count AS votes FROM room_movies WHERE id = ?').get(auction.room_movie_id)
+    }
+    db.prepare('INSERT INTO powerups_used (room_code, player_id, kind) VALUES (?, ?, ?)').run(room.roomCode, playerId, kind)
+    io.to(room.roomCode).emit('powerup_used', { username: room.players.find(p => p.playerId === playerId).username, kind })
+    if (peek) socket.emit('peek_result', peek)
+    broadcastRoom(io, room.roomCode)
   })
 
   socket.on('toggle_pause', ({ roomCode, playerId } = {}) => {

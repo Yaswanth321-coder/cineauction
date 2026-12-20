@@ -1,11 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { InstallPrompt } from './features.jsx'
 import { useEffect } from 'react'
 import './screens.css'
 
 const Brand = () => <Link className="ca-brand" to="/"><img src="/ca/logo.png" alt="" />CINE<b>AUCTION</b></Link>
 
 export function ArenaHome() {
-  return <main className="ca">
+  return <main className="ca"><InstallPrompt />
     <div className="ca-stage home">
       <div className="ca-strip" /><div className="ca-spot" /><div className="ca-fog" />
       <nav><Brand /><div className="ca-links"><a href="#top" className="on">Home</a><a href="#how">How it Works</a><Link to="/credits">About</Link></div>
@@ -38,6 +39,6 @@ export function ArenaLobby({ player, exit }) {
           <div className="ca-actions"><Link className="ca-btn big" to="/rooms/new">👥 Create a room <span>→</span></Link><Link className="ca-btn ghost big" to="/rooms/join">👥 Join with a room code <span>→</span></Link></div></div>
       </section>
     </div>
-    <section className="ca-recent"><div><small>HOW TO WIN</small><h2>The credits are waiting.</h2><p>Collect the highest total IMDb rating. The winner appears when the auction ends.</p></div></section>
+    <section className="ca-recent"><div><small>HOW TO WIN</small><h2>The credits are waiting.</h2><p>Collect the highest total IMDb rating. The winner appears when the auction ends.</p></div><Link className="ca-btn ghost" to="/history">View all games →</Link></section>
   </main>
 }

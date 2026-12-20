@@ -1,0 +1,1 @@
+self.addEventListener('install', () => self.skipWaiting())\nself.addEventListener('activate', event => event.waitUntil(self.clients.claim()))\nself.addEventListener('fetch', () => {})\n

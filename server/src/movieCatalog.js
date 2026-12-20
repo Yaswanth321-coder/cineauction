@@ -50,7 +50,7 @@ async function discoverPage(language, settings, page, token) {
       releaseYear,
       language,
       overview: String(movie.overview || '').trim().slice(0, 2000),
-      genres: '',
+      genres: genreNames(movie.genre_ids),
       posterUrl: movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : null,
       posterCreditUrl: movie.poster_path ? `https://www.themoviedb.org/movie/${movie.id}` : null,
     }]
@@ -188,7 +188,7 @@ async function loadCustomCatalog(settings, token) {
         releaseYear,
         language: languageNames[movie.original_language] || 'English',
         overview: String(movie.overview || '').trim().slice(0, 2000),
-        genres: '',
+        genres: genreNames(movie.genre_ids),
         posterUrl: movie.poster_path ? 'https://image.tmdb.org/t/p/w500' + movie.poster_path : null,
         posterCreditUrl: movie.poster_path ? 'https://www.themoviedb.org/movie/' + movie.id : null,
       })
@@ -198,3 +198,6 @@ async function loadCustomCatalog(settings, token) {
   if (found.size < needed) throw new Error('Found ' + found.size + ' of ' + lines.length + ' titles' + (missing.length ? ' (not found: ' + missing.slice(0, 5).join(', ') + ')' : '') + '. Add at least ' + needed + ' movies.')
   return shuffle([...found.values()]).map(movie => ({ ...movie, source: 'TMDB', sourceId: String(movie.tmdbId) }))
 }
+
+const GENRES = { 28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime', 99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History', 27: 'Horror', 10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Science Fiction', 53: 'Thriller', 10752: 'War', 37: 'Western' }
+function genreNames(ids) { return (ids || []).map(id => GENRES[id]).filter(Boolean).join(', ') }

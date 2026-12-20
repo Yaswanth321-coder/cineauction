@@ -70,3 +70,22 @@ html body .hero-picker legend, html body .hero-picker p, html body .hero-picker 
   .sound-controls { width: 100%; justify-content: flex-start; gap: 6px; }
   .sound-controls .quiet-button, .ca-top-button { padding: 6px 9px; font-size: .78rem; }
 }
+
+/* v4 */
+.ca-quick-slot { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.ca-quick-slot button { flex: 1; min-height: 40px; border-radius: 10px; background: #1b1415; color: #fff; border: 1px solid #ffffff44; cursor: pointer; box-shadow: none; }
+.fx-toast, .fx-wish { position: fixed; left: 50%; transform: translateX(-50%); z-index: 70; max-width: 92vw; padding: 10px 16px; border-radius: 12px; color: #fff; text-align: center; }
+.fx-toast { top: 70px; background: #0b2a3a; border: 1px solid #4fe0e8; }
+.fx-wish { top: 12px; background: #3a2a05; border: 1px solid #ffc531; }
+body.ca-wished .auction-live-card { box-shadow: 0 0 0 3px #ffc531, 0 0 30px #ffc53166; }
+.fx-power { position: fixed; right: 10px; bottom: 100px; z-index: 31; width: min(320px, 94vw); background: #150e0f; border: 1px solid #5a1a1f; border-radius: 12px; padding: 12px; display: grid; gap: 8px; color: #fff; }
+.fx-power button { text-align: left; padding: 10px; border-radius: 10px; background: #1b1415; color: #fff; border: 1px solid #ffffff44; cursor: pointer; box-shadow: none; }
+.ca-bid-slot button:disabled { opacity: .45; }
+.extra-card { position: relative; }
+.fx-star { position: absolute; top: 6px; right: 6px; font-size: 1.3rem; background: #000a !important; color: #ffc531 !important; border: 0 !important; border-radius: 50%; width: 36px; height: 36px; padding: 0 !important; cursor: pointer; box-shadow: none !important; }
+.fx-twists { border: 1px solid #c9a96a; border-radius: 10px; margin: 14px 0; padding: 8px 10px; display: grid; gap: 6px; }
+.fx-twists legend { font-weight: 700; }
+html body .fx-twists .hero-chip { white-space: normal; border-radius: 12px; }
+.fx-install { position: fixed; left: 10px; bottom: 10px; z-index: 40; background: #dc1f26; color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+.fx-install-hint { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 40; background: #1b1415; color: #fff; border-radius: 10px; padding: 8px 12px; font-size: .85rem; text-align: center; }
+.fx-panel li button { margin-left: 6px; padding: 2px 8px; font-size: .75rem; }

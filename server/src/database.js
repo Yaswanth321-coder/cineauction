@@ -177,12 +177,21 @@ export function readRoom(roomCode) {
     passedPlayerIds: db.prepare('SELECT player_id FROM auction_passes WHERE auction_id = ?').all(current.id).map(row => row.player_id),
   } : null
   const collections = db.prepare(`SELECT c.player_id AS playerId, c.purchase_price AS purchasePrice,
-      c.rating_snapshot AS ratingSnapshot, m.id AS movieId, m.title, m.release_year AS releaseYear,
+      c.rating_snapshot AS ratingSnapshot, m.genres AS genres, m.id AS movieId, m.title, m.release_year AS releaseYear,
       m.language, m.poster_url AS posterUrl, m.poster_credit_url AS posterCreditUrl,
       m.catalog_source AS catalogSource, m.catalog_source_id AS catalogSourceId,
       m.imdb_id AS imdbId, m.imdb_rating AS imdbRating, m.imdb_vote_count AS imdbVoteCount
     FROM player_collections c JOIN room_movies m ON m.id = c.room_movie_id
     WHERE c.room_code = ? ORDER BY c.acquired_at`).all(roomCode)
+  const options = db.prepare('SELECT genre_bonus AS genreBonus, powerups FROM room_options WHERE room_code = ?').get(roomCode) || { genreBonus: 0, powerups: 0 }
+  const powerupsUsed = db.prepare('SELECT player_id AS playerId, kind FROM powerups_used WHERE room_code = ?').all(roomCode)
+  if (options.genreBonus) for (const p of players) {
+    const counts = {}
+    for (const c of collections) if (c.playerId === p.playerId) { const genre = String(c.genres || '').split(',')[0].trim(); if (genre) counts[genre] = (counts[genre] || 0) + 1 }
+    p.genreBonus = Object.values(counts).reduce((sum, n) => sum + Math.floor(n / 3), 0)
+    p.totalRating = Number(p.totalRating || 0) + p.genreBonus
+  }
+  const hideRatings = list => list.map(m => m.status === 'SOLD' ? m : { ...m, imdbRating: null, imdbVoteCount: null })
   const ratingsComplete = players.length > 0 && players.every(player =>
     player.collectionCount === room.movies_per_player && player.ratedMovieCount === room.movies_per_player)
   const sortedPlayers = [...players].sort((left, right) =>
@@ -203,7 +212,9 @@ export function readRoom(roomCode) {
     startingBudget: room.starting_budget, startingMovieBid: room.starting_bid, moviesPerPlayer: room.movies_per_player,
     auctionTimer: room.auction_timer, minimumBidIncrement: room.min_bid_increment,
     maxPlayers: room.max_players, visibility: room.visibility, status: room.status,
-    createdAt: room.created_at, bidHistory, players, movies, currentAuction, collections,
+    createdAt: room.created_at, bidHistory, players, movies: hideRatings(movies), collections,
+    currentAuction: currentAuction && { ...currentAuction, movie: { ...currentAuction.movie, imdbRating: null, imdbVoteCount: null } },
+    options: { genreBonus: Boolean(options.genreBonus), powerups: Boolean(options.powerups) }, powerupsUsed,
     ratingsComplete, ratingsPending, leaderboard,
     winnerIds: leaderboard.filter(player => player.isWinner).map(player => player.playerId),
   }
@@ -218,3 +229,6 @@ db.exec(`CREATE TABLE IF NOT EXISTS kicked_players (room_code TEXT, player_id TE
 CREATE TRIGGER IF NOT EXISTS block_kicked BEFORE INSERT ON room_players
 WHEN EXISTS (SELECT 1 FROM kicked_players k WHERE k.room_code = NEW.room_code AND k.player_id = NEW.player_id)
 BEGIN SELECT RAISE(ABORT, 'You were removed from this room.'); END;`)
+
+db.exec(`CREATE TABLE IF NOT EXISTS room_options (room_code TEXT PRIMARY KEY, genre_bonus INTEGER NOT NULL DEFAULT 0, powerups INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS powerups_used (room_code TEXT, player_id TEXT, kind TEXT, PRIMARY KEY (room_code, player_id));`)
