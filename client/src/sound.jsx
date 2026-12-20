@@ -112,9 +112,9 @@ export function SoundToggle() {
 
   return <div className="sound-controls">
     <span id="ca-top-slot" className="ca-top-slot" />
-    <button type="button" className="quiet-button" aria-pressed={off} onClick={toggle}>{off ? '🔇 Sound off' : '🔊 Sound on'}</button>
+    <button type="button" className="quiet-button" aria-pressed={off} onClick={toggle}>{off ? '🔇' : '🔊'}<span className="ca-lbl">{off ? ' Sound off' : ' Sound on'}</span></button>
     <details>
-      <summary className="quiet-button">🎙️ Voice</summary>
+      <summary className="quiet-button">🎙️<span className="ca-lbl"> Voice</span></summary>
       <div className="voice-panel">
         <label><input type="checkbox" checked={settings.on} onChange={e => change({ on: e.target.checked })} /> Announcer on</label>
         <label>Voice

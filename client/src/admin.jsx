@@ -12,7 +12,7 @@ export function AdminPanel({ room, player, socket }) {
     <h2>You were removed</h2><p>The host removed you from this room.</p><a href="/dashboard">Back to lobby</a></div>
 
   const menu = <div className="host-menu">
-    <button type="button" className="ca-top-button" onClick={() => setOpen(!open)}>⚙ Host</button>
+    <button type="button" className="ca-top-button" onClick={() => setOpen(!open)}>⚙<span className="ca-lbl"> Host</span></button>
     {open && <div>
       {live && <button type="button" onClick={() => { send('toggle_pause'); setOpen(false) }}>⏸ Pause game</button>}
       {room.players.filter(p => p.playerId !== player.id).map(p => <button type="button" key={p.playerId}

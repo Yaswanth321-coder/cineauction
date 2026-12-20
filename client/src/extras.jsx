@@ -30,7 +30,7 @@ export function Extras({ room, player }) {
   }, [won])
 
   return <>
-    <Slot id="ca-top-slot"><button type="button" className="ca-top-button" onClick={() => setView('mine')}>🎬 My movies ({mine.length})</button></Slot>
+    <Slot id="ca-top-slot"><button type="button" className="ca-top-button" onClick={() => setView('mine')}>🎬<span className="ca-lbl"> My movies </span>({mine.length})</button></Slot>
     {room.status === 'IN_PROGRESS' && <Slot id="ca-bid-slot"><button type="button" onClick={() => setView('next')}>Next movies</button></Slot>}
     {view && <div className="extra-sheet" role="dialog" aria-modal="true" aria-label={view === 'mine' ? 'My movies' : 'Next movies'}>
       <header><h2>{view === 'mine' ? 'My movies' : 'Next movies'}</h2><button type="button" onClick={() => setView(null)}>Close</button></header>

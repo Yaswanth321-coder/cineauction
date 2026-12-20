@@ -89,3 +89,27 @@ html body .fx-twists .hero-chip { white-space: normal; border-radius: 12px; }
 .fx-install { position: fixed; left: 10px; bottom: 10px; z-index: 40; background: #dc1f26; color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
 .fx-install-hint { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 40; background: #1b1415; color: #fff; border-radius: 10px; padding: 8px 12px; font-size: .85rem; text-align: center; }
 .fx-panel li button { margin-left: 6px; padding: 2px 8px; font-size: .75rem; }
+
+/* phone */
+@media (max-width: 720px) {
+  .ca-lbl { display: none; }
+  .dash-nav { flex-wrap: nowrap !important; gap: 8px; padding: 8px 10px !important; }
+  .sound-controls { width: auto !important; flex-wrap: nowrap !important; justify-content: flex-end; gap: 6px !important; }
+  .ca-top-button, .sound-controls .quiet-button, .sound-controls summary { padding: 6px 9px !important; font-size: .95rem !important; min-height: 38px; }
+  .fx-banner { font-size: .85rem; padding: 6px 10px; }
+  .auction-bid-form { gap: 6px !important; }
+  .auction-bid-entry input { height: 44px !important; }
+  .auction-submit-button { min-height: 52px !important; }
+  .ca-bid-slot, .ca-quick-slot { gap: 6px; }
+  .ca-bid-slot button, .ca-quick-slot button { min-height: 36px !important; font-size: .8rem; padding: 0 6px !important; }
+  .auction-content { margin-bottom: 190px !important; }
+  .auction-poster-frame { height: min(100vw, 50vh) !important; }
+  .fx-panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 62vh; }
+  .fx-power { left: 8px; right: 8px; bottom: 8px; width: auto; }
+  .fx-toast { top: 56px; }
+  .extra-sheet { padding: 12px; }
+  html body .extra-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .extra-card figcaption { font-size: .75rem; }
+  .fx-star { width: 30px; height: 30px; font-size: 1rem; }
+  .host-fixed .host-menu { top: auto; bottom: 12px; left: 10px; }
+}
